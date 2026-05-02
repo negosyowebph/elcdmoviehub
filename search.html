@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Search thousands of movies on CineVault — streaming without limits." />
+  <title>Search — CineVault</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="assets/css/style.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            accent: '#e50914',
+            gold: '#f5c518',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Search page specific grid for card sizing */
+    .results-grid .movie-card {
+      width: 100%;
+    }
+
+    /* Animated search bar underline glow */
+    .search-input:focus {
+      box-shadow: 0 0 0 2px rgba(229,9,20,0.25), 0 4px 24px rgba(229,9,20,0.1);
+    }
+
+    /* Stats bar */
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      padding: 0 48px 24px;
+    }
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .stat-value {
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .stat-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--border-hover);
+    }
+
+    @media (max-width: 768px) {
+      .stats-bar { padding-left: 20px; padding-right: 20px; }
+    }
+
+    /* Sort select */
+    .sort-select {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      outline: none;
+      transition: border-color var(--transition);
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23606060' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      padding-right: 30px;
+    }
+    .sort-select:hover, .sort-select:focus {
+      border-color: var(--border-hover);
+      color: var(--text-primary);
+    }
+    .sort-select option {
+      background: var(--bg-card);
+      color: var(--text-primary);
+    }
+
+    /* Empty state animation */
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    .no-results-icon {
+      animation: float 3s ease-in-out infinite;
+    }
+  </style>
+</head>
+
+<body class="bg-[#080808]">
+
+  <!-- ============================================================
+       NAVIGATION
+       ============================================================ -->
+  <nav id="navbar" aria-label="Main navigation">
+    <a href="index.html" class="nav-logo">Cine<span>Vault</span></a>
+
+    <ul class="nav-links" role="list">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="search.html?cat=Trending">Trending</a></li>
+      <li><a href="search.html?cat=Action">Action</a></li>
+      <li><a href="search.html?cat=Sci-Fi">Sci-Fi</a></li>
+      <li><a href="search.html?cat=Drama">Drama</a></li>
+      <li><a href="search.html?cat=Horror">Horror</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      <a href="search.html" class="nav-icon-btn active" aria-label="Search movies">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </a>
+      <a href="search.html" class="nav-icon-btn" aria-label="Favorites">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span class="fav-badge" id="fav-badge">0</span>
+      </a>
+      <button class="hamburger" id="hamburger" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="index.html">Home</a>
+    <a href="search.html?cat=Trending">Trending</a>
+    <a href="search.html?cat=Action">Action</a>
+    <a href="search.html?cat=Sci-Fi">Sci-Fi</a>
+    <a href="search.html?cat=Drama">Drama</a>
+    <a href="search.html?cat=Horror">Horror</a>
+    <a href="search.html">Search</a>
+  </div>
+  <div class="menu-overlay" id="menu-overlay"></div>
+
+  <!-- ============================================================
+       MAIN CONTENT
+       ============================================================ -->
+  <main class="page-content">
+
+    <!-- SEARCH HERO -->
+    <section class="search-hero" aria-label="Search">
+      <!-- Decorative background -->
+      <div style="position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;">
+        <div style="position:absolute;top:60px;left:50%;transform:translateX(-50%);width:600px;height:300px;background:radial-gradient(ellipse, rgba(229,9,20,0.06) 0%, transparent 70%);"></div>
+      </div>
+
+      <div style="position:relative;z-index:1;">
+        <h1 class="search-title">Find Your Next Watch</h1>
+        <p class="search-subtitle">Search across 24+ movies by title, genre, cast, or director</p>
+
+        <!-- Search Input -->
+        <div class="search-input-wrapper">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          </span>
+          <input
+            type="search"
+            id="search-input"
+            class="search-input"
+            placeholder="Search movies, genres, directors..."
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Search movies"
+          />
+          <button class="search-clear" id="search-clear" aria-label="Clear search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <!-- Quick suggestions -->
+        <div id="quick-tags" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px;">
+          <button class="genre-pill" style="cursor:pointer;transition:all 0.2s;" onclick="quickSearch('Action')">⚡ Action</button>
+          <button class="genre-pill" style="cursor:pointer;transition:all 0.2s;" onclick="quickSearch('Sci-Fi')">🚀 Sci-Fi</button>
+          <button class="genre-pill" style="cursor:pointer;transition:all 0.2s;" onclick="quickSearch('Horror')">👻 Horror</button>
+          <button class="genre-pill" style="cursor:pointer;transition:all 0.2s;" onclick="quickSearch('Drama')">🎭 Drama</button>
+          <button class="genre-pill" style="cursor:pointer;transition:all 0.2s;" onclick="quickSearch('Thriller')">🔪 Thriller</button>
+          <button class="genre-pill" style="cursor:pointer;transition:all 0.2s;" onclick="quickSearch('2024')">📅 2024</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GENRE FILTER CHIPS -->
+    <section aria-label="Filter by category">
+      <div class="filter-section scrollbar-hide" role="group" aria-label="Category filters">
+        <button class="filter-chip" data-cat="All">All Movies</button>
+        <button class="filter-chip" data-cat="Trending">🔥 Trending</button>
+        <button class="filter-chip" data-cat="Latest">✨ Latest</button>
+        <button class="filter-chip" data-cat="Popular">⭐ Popular</button>
+        <button class="filter-chip" data-cat="Action">⚡ Action</button>
+        <button class="filter-chip" data-cat="Sci-Fi">🚀 Sci-Fi</button>
+        <button class="filter-chip" data-cat="Drama">🎭 Drama</button>
+        <button class="filter-chip" data-cat="Horror">👻 Horror</button>
+        <button class="filter-chip" data-cat="Thriller">🔪 Thriller</button>
+        <button class="filter-chip" data-cat="Adventure">🌍 Adventure</button>
+        <button class="filter-chip" data-cat="Crime">🕵️ Crime</button>
+      </div>
+    </section>
+
+    <!-- STATS BAR -->
+    <div class="stats-bar" aria-label="Database stats">
+      <div class="stat-item">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="2" y1="7" x2="7" y2="7"/><line x1="2" y1="17" x2="7" y2="17"/><line x1="17" y1="17" x2="22" y2="17"/><line x1="17" y1="7" x2="22" y2="7"/></svg>
+        <span class="stat-value">24</span> Movies
+      </div>
+      <div class="stat-dot"></div>
+      <div class="stat-item">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Updated <span class="stat-value">&nbsp;2024</span>
+      </div>
+      <div class="stat-dot"></div>
+      <div class="stat-item">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26" fill="#f5c518"/></svg>
+        Avg Rating <span class="stat-value">&nbsp;7.8</span>
+      </div>
+
+      <!-- Sort (right-aligned) -->
+      <div style="margin-left:auto;display:flex;align-items:center;gap:8px;">
+        <label for="sort-select" style="font-size:12px;color:var(--text-muted);white-space:nowrap;">Sort by:</label>
+        <select id="sort-select" class="sort-select" aria-label="Sort movies">
+          <option value="default">Default</option>
+          <option value="rating">Highest Rated</option>
+          <option value="year-new">Newest First</option>
+          <option value="year-old">Oldest First</option>
+          <option value="title">A → Z</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- RESULTS SECTION -->
+    <section class="results-section" aria-label="Search results" aria-live="polite">
+      <p class="results-header" id="results-count" aria-live="polite"></p>
+      <div class="results-grid" id="results-grid" role="list" aria-label="Movie results">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer aria-label="Site footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="nav-logo">Cine<span>Vault</span></a>
+        <p class="footer-description">
+          Your premier destination for streaming the best in cinema.
+        </p>
+      </div>
+      <div class="footer-col">
+        <h4>Browse</h4>
+        <ul class="footer-links">
+          <li><a href="search.html?cat=Trending">Trending</a></li>
+          <li><a href="search.html?cat=Action">Action</a></li>
+          <li><a href="search.html?cat=Sci-Fi">Sci-Fi</a></li>
+          <li><a href="search.html?cat=Drama">Drama</a></li>
+          <li><a href="search.html?cat=Horror">Horror</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Info</h4>
+        <ul class="footer-links">
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">How It Works</a></li>
+          <li><a href="#">FAQ</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <ul class="footer-links">
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+          <li><a href="#">DMCA</a></li>
+          <li><a href="#">Cookies</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2024 <a href="index.html">CineVault</a>. All rights reserved.</span>
+      <span>Made with ❤️ for cinema lovers</span>
+    </div>
+  </footer>
+
+  <!-- SCRIPTS -->
+  <script src="assets/js/utils.js"></script>
+  <script src="assets/js/search.js"></script>
+
+  <script>
+    /**
+     * Quick search helper (genre pills)
+     */
+    function quickSearch(term) {
+      const input = document.getElementById('search-input');
+      if (!input) return;
+      input.value = term;
+      input.dispatchEvent(new Event('input'));
+      input.focus();
+    }
+
+    /**
+     * Sort handler
+     */
+    document.addEventListener('DOMContentLoaded', () => {
+      const sortSelect = document.getElementById('sort-select');
+      if (!sortSelect) return;
+
+      sortSelect.addEventListener('change', () => {
+        const grid = document.getElementById('results-grid');
+        if (!grid) return;
+
+        const cards = Array.from(grid.querySelectorAll('.movie-card'));
+        const sortVal = sortSelect.value;
+
+        cards.sort((a, b) => {
+          const idA = parseInt(a.dataset.id);
+          const idB = parseInt(b.dataset.id);
+          const mA = allMovies.find(m => m.id === idA);
+          const mB = allMovies.find(m => m.id === idB);
+          if (!mA || !mB) return 0;
+
+          switch (sortVal) {
+            case 'rating':   return mB.rating - mA.rating;
+            case 'year-new': return mB.year - mA.year;
+            case 'year-old': return mA.year - mB.year;
+            case 'title':    return mA.title.localeCompare(mB.title);
+            default:         return 0;
+          }
+        });
+
+        // Re-append in sorted order
+        cards.forEach(card => grid.appendChild(card));
+      });
+    });
+  </script>
+
+</body>
+</html>

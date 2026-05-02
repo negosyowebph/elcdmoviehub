@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Watch this movie on CineVault — your streaming destination." />
+  <title>Loading... — CineVault</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="assets/css/style.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            accent: '#e50914',
+            gold: '#f5c518',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Extra detail-page styles -->
+  <style>
+    .fav-active {
+      color: var(--accent) !important;
+      border-color: rgba(229, 9, 20, 0.4) !important;
+    }
+    .fav-active svg {
+      fill: var(--accent);
+    }
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+      padding: 0 48px;
+      padding-top: 100px;
+      padding-bottom: 24px;
+    }
+    .breadcrumb a {
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color var(--transition);
+    }
+    .breadcrumb a:hover { color: var(--text-primary); }
+    .breadcrumb span { color: var(--accent); }
+
+    @media (max-width: 768px) {
+      .breadcrumb { padding: 0 20px; padding-top: 90px; padding-bottom: 16px; }
+    }
+
+    /* Cast avatars */
+    .cast-list {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .cast-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 5px 14px 5px 5px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+    .cast-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    /* Toast notification */
+    #toast {
+      position: fixed;
+      bottom: 100px;
+      right: 32px;
+      z-index: 200;
+      background: var(--bg-card);
+      border: 1px solid var(--border-hover);
+      border-radius: 10px;
+      padding: 14px 20px;
+      font-size: 13px;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      max-width: 300px;
+      box-shadow: var(--shadow-card);
+    }
+    #toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    #toast .toast-icon { font-size: 16px; }
+  </style>
+</head>
+
+<body class="bg-[#080808]">
+
+  <!-- ============================================================
+       NAVIGATION
+       ============================================================ -->
+  <nav id="navbar" aria-label="Main navigation">
+    <a href="index.html" class="nav-logo">Cine<span>Vault</span></a>
+
+    <ul class="nav-links" role="list">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="search.html?cat=Trending">Trending</a></li>
+      <li><a href="search.html?cat=Action">Action</a></li>
+      <li><a href="search.html?cat=Sci-Fi">Sci-Fi</a></li>
+      <li><a href="search.html?cat=Drama">Drama</a></li>
+      <li><a href="search.html?cat=Horror">Horror</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      <a href="search.html" class="nav-icon-btn" aria-label="Search movies">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </a>
+      <a href="search.html" class="nav-icon-btn" aria-label="Favorites" id="nav-fav-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span class="fav-badge" id="fav-badge">0</span>
+      </a>
+      <button class="hamburger" id="hamburger" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="index.html">Home</a>
+    <a href="search.html?cat=Trending">Trending</a>
+    <a href="search.html?cat=Action">Action</a>
+    <a href="search.html?cat=Sci-Fi">Sci-Fi</a>
+    <a href="search.html?cat=Drama">Drama</a>
+    <a href="search.html?cat=Horror">Horror</a>
+    <a href="search.html">Search</a>
+  </div>
+  <div class="menu-overlay" id="menu-overlay"></div>
+
+  <!-- ============================================================
+       MAIN CONTENT
+       ============================================================ -->
+  <main>
+
+    <!-- BREADCRUMB -->
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">Home</a>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      <span id="breadcrumb-title">Movie</span>
+    </nav>
+
+    <!-- VIDEO PLAYER SECTION -->
+    <section class="player-section" id="player-top" aria-label="Video player">
+      <div class="player-banner-bg" id="player-banner-bg"></div>
+      <div class="player-container">
+        <div id="video-player">
+          <!-- Skeleton -->
+          <div class="video-wrapper" style="background:var(--bg-card);display:flex;align-items:center;justify-content:center;">
+            <div style="text-align:center;color:var(--text-muted);">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor" style="opacity:0.3;margin:0 auto 12px;display:block;"><polygon points="5,3 19,12 5,21"/></svg>
+              <div style="font-size:13px;">Loading player...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MOVIE INFO -->
+    <section id="movie-info" aria-label="Movie information">
+      <!-- Populated by JS -->
+    </section>
+
+    <!-- DIVIDER -->
+    <div style="max-width:1200px;margin:0 auto;padding:0 48px;">
+      <hr style="border:none;border-top:1px solid var(--border);" />
+    </div>
+
+    <!-- RELATED MOVIES -->
+    <section class="related-section" aria-labelledby="related-heading">
+      <h2 class="related-title" id="related-heading">
+        <span style="color:var(--accent);">⚡</span> You Might Also Like
+      </h2>
+      <div class="related-grid" id="related-movies-grid" role="list" aria-label="Related movies">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer aria-label="Site footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="nav-logo">Cine<span>Vault</span></a>
+        <p class="footer-description">
+          Your premier destination for streaming the best in cinema. From timeless classics to the latest blockbusters.
+        </p>
+      </div>
+      <div class="footer-col">
+        <h4>Browse</h4>
+        <ul class="footer-links">
+          <li><a href="search.html?cat=Trending">Trending</a></li>
+          <li><a href="search.html?cat=Action">Action</a></li>
+          <li><a href="search.html?cat=Sci-Fi">Sci-Fi</a></li>
+          <li><a href="search.html?cat=Drama">Drama</a></li>
+          <li><a href="search.html?cat=Horror">Horror</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Info</h4>
+        <ul class="footer-links">
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">How It Works</a></li>
+          <li><a href="#">FAQ</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <ul class="footer-links">
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+          <li><a href="#">DMCA</a></li>
+          <li><a href="#">Cookies</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2024 <a href="index.html">CineVault</a>. All rights reserved.</span>
+      <span>Made with ❤️ for cinema lovers</span>
+    </div>
+  </footer>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" role="alert" aria-live="polite">
+    <span class="toast-icon" id="toast-icon">❤️</span>
+    <span id="toast-message">Added to favorites</span>
+  </div>
+
+  <!-- FLOATING BACK BUTTON -->
+  <a href="index.html" id="float-watch-btn" class="visible" style="bottom:32px;right:32px;" aria-label="Back to home">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+    Back to Home
+  </a>
+
+  <!-- SCRIPTS -->
+  <script src="assets/js/utils.js"></script>
+  <script src="assets/js/movie.js"></script>
+
+  <!-- Breadcrumb + Toast -->
+  <script>
+    // Update breadcrumb from page title
+    const observer = new MutationObserver(() => {
+      const titleParts = document.title.split(' — ');
+      const breadcrumbEl = document.getElementById('breadcrumb-title');
+      if (breadcrumbEl && titleParts.length > 1) {
+        breadcrumbEl.textContent = titleParts[0];
+      }
+    });
+    observer.observe(document.querySelector('title'), { childList: true });
+
+    // Toast helper — expose globally for movie.js to use
+    function showToast(message, icon = '❤️') {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      const toastIcon = document.getElementById('toast-icon');
+      if (!toast || !toastMsg) return;
+      toastMsg.textContent = message;
+      if (toastIcon) toastIcon.textContent = icon;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    // Patch toggleFavorite to also show toast
+    const _orig = window.toggleFavorite;
+    window.toggleFavorite = function(id) {
+      const result = _orig(id);
+      if (result) {
+        showToast('Added to Favorites', '❤️');
+      } else {
+        showToast('Removed from Favorites', '💔');
+      }
+      return result;
+    };
+  </script>
+
+</body>
+</html>

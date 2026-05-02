@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="CineVault — Stream the latest movies and classics in stunning quality. Trending, action, drama and more." />
+  <title>CineVault — Stream Without Limits</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="assets/css/style.css" />
+
+  <!-- Tailwind Config -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            accent: '#e50914',
+            gold: '#f5c518',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+
+<body class="bg-[#080808]">
+
+  <!-- ============================================================
+       NAVIGATION
+       ============================================================ -->
+  <nav id="navbar" aria-label="Main navigation">
+    <a href="index.html" class="nav-logo">Cine<span>Vault</span></a>
+
+    <ul class="nav-links" role="list">
+      <li><a href="index.html" class="active">Home</a></li>
+      <li><a href="search.html?cat=Trending">Trending</a></li>
+      <li><a href="search.html?cat=Action">Action</a></li>
+      <li><a href="search.html?cat=Sci-Fi">Sci-Fi</a></li>
+      <li><a href="search.html?cat=Drama">Drama</a></li>
+      <li><a href="search.html?cat=Horror">Horror</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      <!-- Search -->
+      <a href="search.html" class="nav-icon-btn" aria-label="Search movies">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </a>
+      <!-- Favorites -->
+      <a href="search.html" class="nav-icon-btn" aria-label="Favorites" id="nav-fav-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span class="fav-badge" id="fav-badge">0</span>
+      </a>
+      <!-- Mobile Hamburger -->
+      <button class="hamburger" id="hamburger" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu -->
+  <div class="mobile-menu" id="mobile-menu" role="dialog" aria-label="Mobile navigation">
+    <a href="index.html">Home</a>
+    <a href="search.html?cat=Trending">Trending</a>
+    <a href="search.html?cat=Action">Action</a>
+    <a href="search.html?cat=Sci-Fi">Sci-Fi</a>
+    <a href="search.html?cat=Drama">Drama</a>
+    <a href="search.html?cat=Horror">Horror</a>
+    <a href="search.html">Search</a>
+  </div>
+  <div class="menu-overlay" id="menu-overlay"></div>
+
+  <!-- ============================================================
+       MAIN CONTENT
+       ============================================================ -->
+  <main class="page-content">
+
+    <!-- HERO BANNER -->
+    <section id="hero" aria-label="Featured movies">
+      <!-- Slides injected by JS -->
+      <div id="hero-slides"></div>
+
+      <!-- Hero Controls -->
+      <div class="hero-indicators" id="hero-indicators" role="tablist" aria-label="Movie slides"></div>
+
+      <div class="hero-nav" aria-label="Slide navigation">
+        <button class="hero-arrow" id="hero-prev" aria-label="Previous movie">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button class="hero-arrow" id="hero-next" aria-label="Next movie">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- CATEGORY FILTER TABS -->
+    <section class="category-section" aria-label="Filter by category">
+      <div class="category-tabs scrollbar-hide" role="tablist">
+        <button class="cat-tab active" data-cat="All" role="tab">All</button>
+        <button class="cat-tab" data-cat="Trending" role="tab">🔥 Trending</button>
+        <button class="cat-tab" data-cat="Action" role="tab">⚡ Action</button>
+        <button class="cat-tab" data-cat="Sci-Fi" role="tab">🚀 Sci-Fi</button>
+        <button class="cat-tab" data-cat="Horror" role="tab">👻 Horror</button>
+        <button class="cat-tab" data-cat="Drama" role="tab">🎭 Drama</button>
+        <button class="cat-tab" data-cat="Thriller" role="tab">🔪 Thriller</button>
+        <button class="cat-tab" data-cat="Adventure" role="tab">🌍 Adventure</button>
+        <button class="cat-tab" data-cat="Crime" role="tab">🕵️ Crime</button>
+      </div>
+    </section>
+
+    <!-- TRENDING SECTION -->
+    <section class="movie-section" id="trending-section" aria-labelledby="trending-heading">
+      <div class="section-header">
+        <h2 class="section-title" id="trending-heading">
+          <span class="section-emoji">🔥</span>
+          <span id="trending-label">Trending Now</span>
+        </h2>
+        <a href="search.html?cat=Trending" class="see-all-link">
+          See All
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </a>
+      </div>
+
+      <div class="carousel-wrapper">
+        <button class="carousel-arrow prev" id="trending-prev" aria-label="Scroll left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="carousel-track scrollbar-hide" id="trending-track" role="list" aria-label="Trending movies">
+          <!-- Populated by JS -->
+        </div>
+        <button class="carousel-arrow next" id="trending-next" aria-label="Scroll right">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- LATEST SECTION -->
+    <section class="movie-section" id="latest-section" aria-labelledby="latest-heading">
+      <div class="section-header">
+        <h2 class="section-title" id="latest-heading">
+          <span class="section-emoji">✨</span>
+          Latest Releases
+        </h2>
+        <a href="search.html?cat=Latest" class="see-all-link">
+          See All
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </a>
+      </div>
+
+      <div class="carousel-wrapper">
+        <button class="carousel-arrow prev" id="latest-prev" aria-label="Scroll left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="carousel-track scrollbar-hide" id="latest-track" role="list" aria-label="Latest movies">
+          <!-- Populated by JS -->
+        </div>
+        <button class="carousel-arrow next" id="latest-next" aria-label="Scroll right">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- POPULAR SECTION -->
+    <section class="movie-section" id="popular-section" aria-labelledby="popular-heading">
+      <div class="section-header">
+        <h2 class="section-title" id="popular-heading">
+          <span class="section-emoji">⭐</span>
+          Most Popular
+        </h2>
+        <a href="search.html?cat=Popular" class="see-all-link">
+          See All
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </a>
+      </div>
+
+      <div class="carousel-wrapper">
+        <button class="carousel-arrow prev" id="popular-prev" aria-label="Scroll left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="carousel-track scrollbar-hide" id="popular-track" role="list" aria-label="Popular movies">
+          <!-- Populated by JS -->
+        </div>
+        <button class="carousel-arrow next" id="popular-next" aria-label="Scroll right">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- PROMO BANNER -->
+    <section style="padding: 48px; margin: 20px 0;" aria-label="Promotional banner">
+      <div style="
+        background: linear-gradient(135deg, rgba(229,9,20,0.12) 0%, rgba(229,9,20,0.04) 50%, rgba(8,8,8,0) 100%);
+        border: 1px solid rgba(229,9,20,0.2);
+        border-radius: 16px;
+        padding: 48px 56px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 32px;
+        flex-wrap: wrap;
+        position: relative;
+        overflow: hidden;
+      ">
+        <!-- Background glow -->
+        <div style="position:absolute;top:-40px;right:-40px;width:300px;height:300px;background:radial-gradient(circle, rgba(229,9,20,0.12) 0%, transparent 70%);pointer-events:none;"></div>
+
+        <div style="flex: 1; min-width: 280px;">
+          <div style="font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--accent);margin-bottom:12px;">🎬 CineVault Premium</div>
+          <h2 style="font-family:'Bebas Neue',sans-serif;font-size:42px;letter-spacing:2px;line-height:1;margin-bottom:12px;color:white;">
+            Unlimited Movies.<br>Zero Interruptions.
+          </h2>
+          <p style="font-size:14px;color:var(--text-secondary);max-width:400px;line-height:1.7;">
+            Discover thousands of movies across every genre. Crisp HD quality, curated picks, and new releases added weekly.
+          </p>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px;flex-shrink:0;">
+          <a href="search.html" class="btn-primary" style="font-size:15px;padding:15px 36px;">
+            Browse All Movies
+          </a>
+          <div style="text-align:center;font-size:12px;color:var(--text-muted);">
+            ✓ Free &nbsp; ✓ No signup &nbsp; ✓ HD quality
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer aria-label="Site footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="nav-logo">Cine<span>Vault</span></a>
+        <p class="footer-description">
+          Your premier destination for streaming the best in cinema. From timeless classics to the latest blockbusters — all in one place.
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Browse</h4>
+        <ul class="footer-links">
+          <li><a href="search.html?cat=Trending">Trending</a></li>
+          <li><a href="search.html?cat=Action">Action</a></li>
+          <li><a href="search.html?cat=Sci-Fi">Sci-Fi</a></li>
+          <li><a href="search.html?cat=Drama">Drama</a></li>
+          <li><a href="search.html?cat=Horror">Horror</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Info</h4>
+        <ul class="footer-links">
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">How It Works</a></li>
+          <li><a href="#">FAQ</a></li>
+          <li><a href="#">Contact</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <ul class="footer-links">
+          <li><a href="#">Privacy Policy</a></li>
+          <li><a href="#">Terms of Service</a></li>
+          <li><a href="#">DMCA</a></li>
+          <li><a href="#">Cookies</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© 2024 <a href="index.html">CineVault</a>. All rights reserved.</span>
+      <span>Made with ❤️ for cinema lovers</span>
+    </div>
+  </footer>
+
+  <!-- FLOATING WATCH BUTTON -->
+  <a href="#" id="float-watch-btn" aria-label="Watch featured movie">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+    Watch Now
+  </a>
+
+  <!-- SCRIPTS -->
+  <script src="assets/js/utils.js"></script>
+  <script src="assets/js/main.js"></script>
+
+</body>
+</html>
